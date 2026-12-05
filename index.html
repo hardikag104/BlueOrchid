@@ -33,6 +33,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.6}
 .gate input:focus-visible{outline:2px solid #7d8cff;outline-offset:2px}
 .gate button{font:500 15px Jost,system-ui,sans-serif;color:#e9e6ff;background:rgba(74,47,214,.45);border:1px solid rgba(200,210,255,.22);border-radius:999px;min-height:44px;padding:0 26px;cursor:pointer}
 .gate button:focus-visible{outline:2px solid #7d8cff;outline-offset:2px}
+.gate .ghost{background:transparent;border-color:rgba(200,210,255,.14);font-size:14px;padding:0 18px}
 .gate .msg{min-height:1.5em;margin:0;font-size:14px;color:#ff8fb0}
 .shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
@@ -40,7 +41,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.6}
 </style>
 </head>
 <body>
-<div class="gate" id="gate"><canvas id="gateDust" aria-hidden="true"></canvas><form id="gateForm" autocomplete="off"><h2>Enter the secret word</h2><input id="gateIn" type="password" aria-label="Secret word" autofocus><button>Enter</button><p class="msg" id="gateMsg" role="alert"></p></form></div>
+<div class="gate" id="gate"><canvas id="gateDust" aria-hidden="true"></canvas><form id="gateForm" autocomplete="off"><h2>Enter the secret word</h2><input id="gateIn" type="password" aria-label="Secret word" autofocus><button>Enter</button><button type="button" class="ghost" id="gateMusic">🎵 Add music</button><p class="msg" id="gateMsg" role="alert"></p></form></div>
 <header><h1>Blue Dendrobium</h1><p>Drag to turn · tap a flower · move to leave sparkles</p></header>
 <div id="load">Planting half a million points…</div>
 <nav class="bar" aria-label="View"><button id="regrow">Regrow</button><button id="spin" aria-pressed="true">Spin</button><button id="music">Add music</button><button id="change" hidden>Change</button></nav>
@@ -274,7 +275,9 @@ const label=()=>{btn.textContent=!au.src?'Add music':au.paused?'Play':'Pause'};
 au.onplay=au.onpause=label;
 pick.onchange=()=>{const f=pick.files[0];if(!f)return;if(au.src)URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(f);au.play().catch(()=>{});chg.hidden=false;label()};
 btn.onclick=()=>{if(!au.src)pick.click();else au.paused?au.play().catch(()=>{}):au.pause()};
-chg.onclick=()=>{pick.value='';pick.click()}}
+chg.onclick=()=>{pick.value='';pick.click()};
+// same picker from the lock screen: picking a file is the tap phones need, so it starts at once and keeps looping after unlock
+const gm=document.getElementById('gateMusic');gm.onclick=()=>{pick.value='';pick.click()};au.addEventListener('play',()=>{gm.textContent='🎵 Change music'})}
 </script>
 </body>
 </html>
