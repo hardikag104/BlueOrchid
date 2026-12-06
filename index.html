@@ -260,8 +260,8 @@ let last=0;renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime(),dt=Math
   const l=document.getElementById('load');if(l&&t>.3){l.style.opacity=0;setTimeout(()=>l.remove(),1000)}});
 </script>
 <script>
-// lock screen: only the SHA-256 of the lower-cased word is stored. A front-end lock, not real security.
-{const H='4bbf5f8fe49158d7d0ed9abd7765d0b6eee4e2ea18e40c730804c5e03f9ca1f5',gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg');
+// lock screen: only the SHA-256 of each accepted lower-cased word is stored. A front-end lock, not real security.
+{const H=['4bbf5f8fe49158d7d0ed9abd7765d0b6eee4e2ea18e40c730804c5e03f9ca1f5','17550e2bb9ff2c26dcce8ed178e326202cc9c67f16b79470767f01839a062249'],gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg');
 // soft floating blue dust behind the prompt
 const cv=document.getElementById('gateDust'),cx=cv.getContext('2d'),D=Array.from({length:110},()=>[Math.random(),Math.random(),.4+Math.random()*1.6,Math.random()]);
 (function tick(t){if(!gate.isConnected)return;const w=cv.width=innerWidth,h=cv.height=innerHeight;
@@ -269,7 +269,7 @@ const cv=document.getElementById('gateDust'),cx=cv.getContext('2d'),D=Array.from
   cx.beginPath();cx.arc(d[0]*w+Math.sin(t/3000+d[3]*20)*12,d[1]*h,d[2],0,7);cx.fill()});requestAnimationFrame(tick)})(0);
 f.onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(inp.value.trim().toLowerCase()));
   const hex=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  if(hex===H){gate.classList.add('open');document.getElementById('regrow').click();setTimeout(()=>gate.remove(),1300)}
+  if(H.includes(hex)){gate.classList.add('open');document.getElementById('regrow').click();setTimeout(()=>gate.remove(),1300)}
   else{msg.textContent='Access denied';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.select()}}}
 </script>
 <script>
