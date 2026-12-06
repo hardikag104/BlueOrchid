@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A little surprise</title>
+<title>Blue Orchid</title>
 <meta name="description" content="Something for you 🌸">
-<meta property="og:title" content="A little surprise">
+<meta property="og:title" content="Blue Orchid">
 <meta property="og:description" content="Something for you 🌸">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.6}
 </head>
 <body>
 <div class="gate" id="gate"><canvas id="gateDust" aria-hidden="true"></canvas><form id="gateForm" autocomplete="off"><h2>Enter the secret word</h2><input id="gateIn" type="password" aria-label="Secret word" autofocus><button>Enter</button><button type="button" class="ghost" id="gateMusic">🎵 Add music</button><p class="msg" id="gateMsg" role="alert"></p></form></div>
-<header><h1>A little surprise</h1><p>Drag to turn · tap a flower · move to leave sparkles</p></header>
+<header><h1>Blue Orchid</h1><p>Drag to turn · tap a flower · move to leave sparkles</p></header>
 <div id="load">Planting half a million points…</div>
 <nav class="bar" aria-label="View"><button id="regrow">Regrow</button><button id="spin" aria-pressed="true">Spin</button><button id="music">Add music</button><button id="change" hidden>Change</button></nav>
 <input type="file" id="pick" accept="audio/*" hidden>
@@ -261,7 +261,7 @@ let last=0;renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime(),dt=Math
 </script>
 <script>
 // lock screen: only the SHA-256 of each accepted lower-cased word is stored. A front-end lock, not real security.
-{const H=['4bbf5f8fe49158d7d0ed9abd7765d0b6eee4e2ea18e40c730804c5e03f9ca1f5','17550e2bb9ff2c26dcce8ed178e326202cc9c67f16b79470767f01839a062249'],gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg');
+{const H=['0832c0adf05418144b7b5f01e14600782ba7a302a606b49e3bf26214b765c176'],gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg');
 // soft floating blue dust behind the prompt
 const cv=document.getElementById('gateDust'),cx=cv.getContext('2d'),D=Array.from({length:110},()=>[Math.random(),Math.random(),.4+Math.random()*1.6,Math.random()]);
 (function tick(t){if(!gate.isConnected)return;const w=cv.width=innerWidth,h=cv.height=innerHeight;
