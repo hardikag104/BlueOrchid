@@ -81,8 +81,8 @@ const fitDist=()=>Math.max(4.1,1.18/(Math.tan(THREE.MathUtils.degToRad(17))*inne
 /* ---------- point buffers: open position, closed (bud) position, colour, start time, size, owner rose, sway phase, kind ---------- */
 // kind: 0 rose petals, 1 green parts, 2 wrapped look only (handle, baby's breath, white bow), 3 bare look only (red band, low stems), 4 paper sheets
 const P=[],Q=[],K=[],T0=[],SZ=[],BI=[],PH=[],KD=[],CENTERS=[];let curB=-1,curPh=0,curK=0;
-// stems belong to the bare look only; in the wrapped look the paper hides them, as in the photo
-const put=(p,q,c,t,s=1)=>{P.push(p.x,p.y,p.z);Q.push(q.x,q.y,q.z);K.push(c.r,c.g,c.b);T0.push(t);SZ.push(s);BI.push(curB);PH.push(curPh);KD.push(curK===5?3:curK)};
+// stems show in both looks (Hardik wants green stems with the wrap too)
+const put=(p,q,c,t,s=1)=>{P.push(p.x,p.y,p.z);Q.push(q.x,q.y,q.z);K.push(c.r,c.g,c.b);T0.push(t);SZ.push(s);BI.push(curB);PH.push(curPh);KD.push(curK===5?1:curK)};
 const ramp=stops=>{const s=stops.map(([k,c])=>[k,C(c)]);return k=>{k=clamp(k);for(let i=1;i<s.length;i++)if(k<=s[i][0]){const[a,ca]=s[i-1],[b,cb]=s[i];return ca.clone().lerp(cb,(k-a)/(b-a))}return s.at(-1)[1].clone()}};
 // the photo's velvet red: near-black in the folds, crimson on the petal faces, scarlet where the rims roll back into the light
 const ROSE=ramp([[0,'#140003'],[.22,'#3d0009'],[.45,'#7a0513'],[.65,'#a80a1b'],[.82,'#d41a28'],[.93,'#f2423f'],[1,'#ff8a7a']]);
