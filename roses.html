@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Roses</title>
+<meta name="description" content="Something for you 🌹">
+<meta property="og:title" content="Red Roses">
+<meta property="og:description" content="Something for you 🌹">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed and technical, like a code-art reel at midnight.
+   IDEA: a hand-tied dome of red roses assembled from half a million coloured points on black.
+   PICTURE: ~54 velvet roses, baby's breath, black paper wrap and a white satin bow; or bare fanned stems with a red band.
+   COLOUR and TYPE: pitch black, the photo's near-black-to-scarlet reds; Cormorant italic title, Jost controls.
+   LAYOUT: canvas fills the screen, small title top-left, quiet buttons at the bottom. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#ffe9ea;font:16px/1.5 Jost,system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(20px,4vw);pointer-events:none}
+h1{margin:0;font:italic 600 clamp(30px,5vw,46px)/1.05 "Cormorant Garamond",Georgia,serif}
+header p{margin:6px 0 0;font-size:14px;opacity:.6}
+.bar{position:fixed;left:0;right:0;margin:auto;width:fit-content;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(34,14,18,.55);border:1px solid rgba(255,205,210,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bar button{font:500 14px Jost,system-ui,sans-serif;color:#ffe9ea;background:transparent;border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+.bar button[aria-pressed=true]{background:rgba(255,230,232,.14)}
+.bar button[hidden]{display:none}
+@media (max-width:420px){.bar button{padding:0 13px}}
+.bar button:focus-visible{outline:2px solid #ff6b7a;outline-offset:2px}
+.gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,#2e0610,#000 70%);transition:opacity 1.2s}
+.gate.open{opacity:0;pointer-events:none}
+.gate canvas{position:absolute;inset:0;width:100%;height:100%}
+.gate form{position:relative;display:grid;gap:14px;justify-items:center;padding:24px;width:min(92vw,360px)}
+.gate h2{margin:0;font:italic 600 clamp(30px,6vw,40px)/1.1 "Cormorant Garamond",Georgia,serif;text-align:center}
+.gate input{width:100%;font:16px Jost,system-ui,sans-serif;color:#ffe9ea;background:rgba(34,14,18,.7);border:1px solid rgba(255,107,122,.55);border-radius:999px;min-height:48px;padding:0 20px;text-align:center;box-shadow:0 0 18px rgba(255,60,80,.35)}
+.gate input:focus-visible{outline:2px solid #ff6b7a;outline-offset:2px}
+.gate button{font:500 15px Jost,system-ui,sans-serif;color:#ffe9ea;background:rgba(176,16,36,.5);border:1px solid rgba(255,205,210,.22);border-radius:999px;min-height:44px;padding:0 26px;cursor:pointer}
+.gate button:focus-visible{outline:2px solid #ff6b7a;outline-offset:2px}
+.gate .ghost{background:transparent;border-color:rgba(255,205,210,.14);font-size:14px;padding:0 18px}
+.gate .msg{min-height:1.5em;margin:0;font-size:14px;color:#ff8fb0}
+.shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:italic 500 22px "Cormorant Garamond",Georgia,serif;color:#c89aa0;transition:opacity 1s;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><canvas id="gateDust" aria-hidden="true"></canvas><form id="gateForm" autocomplete="off"><h2>Enter the secret word</h2><input id="gateIn" type="password" aria-label="Secret word" autofocus><button>Enter</button><button type="button" class="ghost" id="gateMusic">🎵 Add music</button><p class="msg" id="gateMsg" role="alert"></p></form></div>
+<header><h1>Red Roses</h1><p>Drag to turn · tap a rose · move to leave sparkles</p></header>
+<div id="load">Gathering half a million petals…</div>
+<nav class="bar" aria-label="View"><button id="regrow">Regrow</button><button id="spin" aria-pressed="true">Spin</button><button id="wrap" aria-pressed="true">Wrap</button><button id="music">Add music</button><button id="change" hidden>Change</button></nav>
+<input type="file" id="pick" accept="audio/*" hidden>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=s=>new THREE.Color(s),UP=V(0,1,0);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+let seed=1402;const R=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700,DENS=mobile?.55:1;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=C('#000');
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.02,60);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=.35;controls.maxDistance=14;
+controls.autoRotate=!still;controls.zoomToCursor=true;controls.autoRotateSpeed=.45;
+controls.target.set(0,.68,0);camera.position.set(0,1.35,3.9);
+// back the camera off on narrow screens so the whole bouquet always fits
+const fitDist=()=>Math.max(4.1,1.18/(Math.tan(THREE.MathUtils.degToRad(17))*innerWidth/innerHeight));
+
+/* ---------- point buffers: open position, closed (bud) position, colour, start time, size, owner rose, sway phase, kind ---------- */
+// kind: 0 rose petals, 1 green parts, 2 wrapped look only (handle, baby's breath, white bow), 3 bare look only (red band, low stems), 4 paper sheets
+const P=[],Q=[],K=[],T0=[],SZ=[],BI=[],PH=[],KD=[],CENTERS=[];let curB=-1,curPh=0,curK=0;
+// stems belong to the bare look only; in the wrapped look the paper hides them, as in the photo
+const put=(p,q,c,t,s=1)=>{P.push(p.x,p.y,p.z);Q.push(q.x,q.y,q.z);K.push(c.r,c.g,c.b);T0.push(t);SZ.push(s);BI.push(curB);PH.push(curPh);KD.push(curK===5?3:curK)};
+const ramp=stops=>{const s=stops.map(([k,c])=>[k,C(c)]);return k=>{k=clamp(k);for(let i=1;i<s.length;i++)if(k<=s[i][0]){const[a,ca]=s[i-1],[b,cb]=s[i];return ca.clone().lerp(cb,(k-a)/(b-a))}return s.at(-1)[1].clone()}};
+// the photo's velvet red: near-black in the folds, crimson on the petal faces, scarlet where the rims roll back into the light
+const ROSE=ramp([[0,'#140003'],[.22,'#3d0009'],[.45,'#7a0513'],[.65,'#a80a1b'],[.82,'#d41a28'],[.93,'#f2423f'],[1,'#ff8a7a']]);
+const WHITE=C('#fbf8f6'),DEEP=C('#1a0003');
+
+/* ---------- rose head ---------- */
+// side profile of one petal: it rises from the base, leans out by `open`, and its rim rolls back by `reflex`
+function profile(L,rb,open,reflex){const S=24,r=[rb],y=[0];let cr=rb,cy=0;
+  for(let i=1;i<=S;i++){const u=(i-.5)/S,a=open*u+reflex*Math.pow(ss(.5,1,u),1.4);cr+=Math.sin(a)*L/S;cy+=Math.cos(a)*L/S;r.push(cr);y.push(cy)}
+  return u=>{const f=clamp(u)*S,i=Math.min(S-1,Math.floor(f)),k=f-i;return[lerp(r[i],r[i+1],k),lerp(y[i],y[i+1],k)]}}
+const NPET=24;
+function rose(pos,face,sc,t0,hue){
+  const Y=face.clone().normalize(),X=V().crossVectors(Y,Math.abs(Y.y)>.9?V(1,0,0):UP).normalize(),Z=V().crossVectors(X,Y);
+  const W=new THREE.Matrix4().makeBasis(X,Y,Z).premultiply(new THREE.Matrix4().makeRotationAxis(Y,R()*6.28));W.scale(V(sc,sc,sc)).setPosition(pos);
+  curB=CENTERS.length;CENTERS.push({c:pos.clone().addScaledVector(Y,.55*sc),r:.62*sc});
+  const spin=R()*6.28;
+  for(let k=0;k<NPET;k++){
+    const t=k/(NPET-1),th0=k*2.39996+spin+(R()-.5)*.3,                       // golden-angle spiral, tight heart to open guard petals
+      hw=lerp(1.5,1.0,t)*(.9+.2*R()),L=lerp(.5,.95,Math.pow(t,.7))*(.92+.16*R()),rb=lerp(.02,.2,t),
+      op=profile(L,rb,lerp(-.3,1.25,Math.pow(t,1.5))+(R()-.5)*.12,lerp(0,1.7,ss(.25,1,t))),
+      cl=profile(L*.55,rb*.45,lerp(-.25,.15,t),0),
+      n=Math.round(L*hw*(.35+t*1.2)*1400*DENS),wav=R()*6.28;
+    for(let i=0;i<n;i++){
+      let v=R()*2-1;const e=Math.abs(v);let u=Math.sqrt(R())*(1-.2*v*v);         // rounded petal tip, more dots out where it is wide
+      const fan=.35+.65*ss(0,.55,u),th=th0+v*hw*fan;
+      let[r,y]=op(u);r+=lerp(0,.16,t)*Math.pow(e,3)*u+.018*Math.sin(v*8+wav)*u*u;  // rims flare and ripple
+      let[rc,yc]=cl(u);rc+=.01*e*u;
+      const pO=V(Math.cos(th)*r,y,Math.sin(th)*r),pC=V(Math.cos(th)*rc,yc+.1,Math.sin(th)*rc);
+      // light: deep inside the heart and at the petal base, bright on the rolled rims of the outer petals
+      // each petal runs dark at its base to bright at its rolled rim, so the spiral reads as bright arcs over shadow
+      const um=1-.2*v*v,rim=ss(um-.12,um,u);
+      let key=.12+.42*Math.pow(u/um,1.3)+.1*t+.28*rim-.18*ss(.82,1,e)*(1-rim)+(R()-.5)*.05+hue;
+      let c=ROSE(key);const sp=R();if(sp<.025)c.lerp(DEEP,.6);else if(sp<.04)c.lerp(C('#ff9a8a'),.4);
+      put(pO.applyMatrix4(W),pC.applyMatrix4(W),c,t0+t*.5+u*.25+R()*.15,.95+.1*t)}}
+  // green calyx: five thin sepals curling down under the head
+  curK=1;const G=['#1f5e2a','#2f7a36','#3d8f3f','#16461f'].map(C);
+  for(let s=0;s<5;s++){const a=s*1.2566+R()*.3;for(let i=0;i<Math.round(90*DENS);i++){const u=R(),w=(R()-.5)*.12*(1-u),r=.14+.3*u,y=.02-.2*u*u;
+    const p=V(Math.cos(a+w)*r,y,Math.sin(a+w)*r).applyMatrix4(W);put(p,p,G[i%4],t0,.8)}}
+  curK=0;curB=-1}
+
+/* ---------- the bouquet: a dome of roses like the photos ---------- */
+const DOME=V(0,1.02,0),DR=.6,NR=48,TIE=V(0,.38,0),STEMG=['#2d6b2c','#3f8a38','#5aa848','#24521f','#6fbf5a'].map(c=>C(c).multiplyScalar(.7));
+function rod(curve,r0,r1,n,cols,t0,dur,sz=1){for(let i=0;i<n;i++){const t=R(),p=curve.getPointAt(t),T=curve.getTangentAt(t),N=V().crossVectors(T,V(.3,.1,.9)).normalize(),B=V().crossVectors(T,N),a=R()*6.28,r=lerp(r0,r1,t)*(.75+.25*Math.sqrt(R()));
+  p.addScaledVector(N,Math.cos(a)*r).addScaledVector(B,Math.sin(a)*r);put(p,p,cols[Math.floor(R()*cols.length)],t0+dur*t,sz)}}
+for(let k=0;k<NR;k++){
+  // Fibonacci spread over the cap, from straight up to a little past the equator
+  const cz=lerp(1,-.02,(k+.5)/NR),sz=Math.sqrt(1-cz*cz),ph=k*2.39996,n=V(Math.cos(ph)*sz,cz,Math.sin(ph)*sz);
+  curPh=ph;const pos=DOME.clone().addScaledVector(n,DR),d=.15+(1-cz)*.6+R()*.2;
+  const face=n.clone().add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(.18)).normalize();
+  // stem: from under the head, gathered at the tie, then fanned out like the bare-stem photo
+  const ang=Math.atan2(n.z,n.x),fr=.03+.05*R(),bot=V(Math.cos(ang)*(.06+.1*sz)+(R()-.5)*.03,-.55-R()*.08,Math.sin(ang)*(.06+.1*sz)+(R()-.5)*.03);
+  const cv=new THREE.CatmullRomCurve3([pos.clone().addScaledVector(n,-.02),DOME.clone().addScaledVector(n,DR*.45).setY(lerp(pos.y,TIE.y,.4)),
+    TIE.clone().add(V(Math.cos(ang)*fr,0,Math.sin(ang)*fr)),bot],false,'centripetal');
+  curK=5;rod(cv,.006,.006,Math.round(700*DENS),STEMG,d-.4,.5,.85);curK=0;
+  rose(pos,face,lerp(.135,.155,R()),d+.3,(R()-.5)*.08)}
+
+/* ---------- wrapped look: black paper, baby's breath, white satin bow ---------- */
+curK=4;curPh=0;
+const PAPER=ramp([[0,'#0c0c10'],[.5,'#1e1e26'],[.8,'#3c3c4a'],[1,'#8a8a9c']]);
+const NSH=8;
+for(let s=0;s<NSH;s++){const a0=s*6.283/NSH+(R()-.5)*.3,top=lerp(1.4,1.62,R()),wid=.62+.15*R(),crease=R()*6.28,layer=s%2?1.06:1;
+  for(let i=0;i<Math.round(34000*DENS);i++){const w=R()*2-1,e=Math.abs(w);let h=R();h=Math.pow(h,.8)*(1-.3*e*e);  // pointed corners at the top
+    const y=lerp(TIE.y-.02,top,h),rr=(.08+Math.pow(h,.5)*1.0)*layer*(1+.06*Math.sin(w*5+crease)),a=a0+w*wid;
+    const p=V(Math.cos(a)*rr,y+.05*h*h*Math.sin(w*3+crease),Math.sin(a)*rr),q=TIE.clone().lerp(p,.25);
+    const sheen=Math.pow(.5+.5*Math.cos(w*7+crease+h*2),6);                    // satin creases catching light
+    const c=PAPER(.25+.45*sheen+.35*ss(.9,1,e)+.25*ss(.92,1,h/(1-.3*e*e))+(R()-.5)*.08);
+    put(p,q,c,.05+h*.6+R()*.2,1.5)}}
+curK=2;
+// paper handle below the tie
+for(let i=0;i<Math.round(32000*DENS);i++){const h=R(),a=R()*6.28,y=lerp(-.62,TIE.y,h),rr=lerp(.19,.1,h)*(1+.08*Math.sin(a*5+h*3)),p=V(Math.cos(a)*rr,y,Math.sin(a)*rr);
+  put(p,TIE,PAPER(.2+.4*Math.pow(.5+.5*Math.cos(a*5+h*3),5)+(R()-.5)*.08),.1+R()*.3,1.3)}
+// baby's breath: tiny white florets tucked between the roses
+const BB=['#ffffff','#f6f3ee','#ecebe4'].map(C),BBG=C('#7fae6a');
+for(let k=0;k<Math.round(230*DENS+40);k++){const cz=lerp(.98,0,R()),sz=Math.sqrt(1-cz*cz),ph=R()*6.28,n=V(Math.cos(ph)*sz,cz,Math.sin(ph)*sz),base=DOME.clone().addScaledVector(n,DR+.1+R()*.04);
+  for(let f=0;f<7;f++){const fc=base.clone().add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(.06)),t0=1.6+R()*.6;
+    for(let i=0;i<10;i++){const p=fc.clone().add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(.011));put(p,base,BB[i%3],t0,.9)}
+    for(let i=0;i<5;i++){const p=base.clone().lerp(fc,i/5);put(p,base,BBG,t0-.1,.6)}}}
+// white satin bow at the tie: band, two loops and two tails, facing the front
+const RIB=ramp([[0,'#9a98a6'],[.45,'#dcdbe4'],[.8,'#f6f6fa'],[1,'#ffffff']]),FR=V(0,0,1);
+const ribbon=(cv,wd,n,t0)=>{for(let i=0;i<n;i++){const t=R(),w=R()*2-1,p=cv.getPointAt(t),T=cv.getTangentAt(t),N=V().crossVectors(T,FR).normalize();
+  p.addScaledVector(N.multiplyScalar(.75).addScaledVector(FR,.55).normalize(),w*wd);put(p,TIE,RIB(.35+.65*Math.pow(.5+.5*Math.sin(t*18+w*2),3)+(R()-.5)*.1),t0+t*.4,.95)}};
+for(let i=0;i<Math.round(6000*DENS);i++){const a=R()*6.28,y=TIE.y+(R()-.5)*.06,p=V(Math.cos(a)*.1,y,Math.sin(a)*.1);put(p,TIE,RIB(.4+.6*Math.pow(.5+.5*Math.cos(a*3),3)),2,.95)}
+const K0=V(0,TIE.y,.11);
+for(const sg of[-1,1]){
+  ribbon(new THREE.CatmullRomCurve3([K0,V(sg*.12,TIE.y+.1,.16),V(sg*.26,TIE.y+.04,.15),V(sg*.2,TIE.y-.06,.13),K0],true),.028,Math.round(9000*DENS),2.1);
+  ribbon(new THREE.CatmullRomCurve3([K0,V(sg*.06,TIE.y-.12,.14),V(sg*.1,TIE.y-.32,.15),V(sg*.16,TIE.y-.55,.14)]),.026,Math.round(7000*DENS),2.3)}
+for(let i=0;i<Math.round(1800*DENS);i++){const p=K0.clone().add(V(R()-.5,R()-.5,R()*.6).multiplyScalar(.04));put(p,TIE,RIB(.5+.5*R()),2.1,.95)}  // the knot
+/* ---------- bare look: a red satin band where the stems are tied ---------- */
+curK=3;for(let i=0;i<Math.round(8000*DENS);i++){const a=R()*6.28,y=TIE.y+(R()-.5)*.09,rr=.09*(1+.03*Math.sin(a*9)),p=V(Math.cos(a)*rr,y,Math.sin(a)*rr);put(p,TIE,ROSE(.55+.3*Math.pow(.5+.5*Math.cos(a*2+y*40),3)),1.6,.95)}
+curK=0;
+
+/* ---------- shader: points fly in, roses open from tight buds, live sway, tap burst ---------- */
+const g=new THREE.BufferGeometry(),n=P.length/3,rand=new Float32Array(n);for(let i=0;i<n;i++)rand[i]=R();
+g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aClosed',new THREE.Float32BufferAttribute(Q,3));
+g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setAttribute('aT0',new THREE.Float32BufferAttribute(T0,1));
+g.setAttribute('aSize',new THREE.Float32BufferAttribute(SZ,1));g.setAttribute('aBloom',new THREE.Float32BufferAttribute(BI,1));g.setAttribute('aPh',new THREE.Float32BufferAttribute(PH,1));g.setAttribute('aKind',new THREE.Float32BufferAttribute(KD,1));g.setAttribute('aRand',new THREE.BufferAttribute(rand,1));
+const U={uT:{value:0},uTime:{value:0},uSize:{value:1},uSway:{value:0},uWrap:{value:1},uBid:{value:new THREE.Vector4(-9,-9,-9,-9)},uBt:{value:new THREE.Vector4(-99,-99,-99,-99)}};
+const mat=new THREE.ShaderMaterial({uniforms:U,vertexColors:true,
+  vertexShader:`uniform float uT,uTime,uSize,uSway,uWrap;uniform vec4 uBid,uBt;
+attribute vec3 aClosed;attribute float aT0,aSize,aRand,aBloom,aPh,aKind;varying vec3 vC;
+vec3 h3(float n){return fract(sin(vec3(n,n+1.7,n+3.1))*43758.5453)*2.-1.;}
+void main(){float vis=aKind>1.5?(aKind<2.5||aKind>3.5?uWrap:1.-uWrap):1.;
+// the paper stays tall behind the roses and folds low on whichever side faces you, like the photo, from every angle
+if(aKind>3.5){float f=dot(normalize(position.xz+1e-4),normalize(cameraPosition.xz+1e-4));vis*=1.-smoothstep(-.05,.05,position.y-mix(1.7,.88,smoothstep(-.2,.55,f)));}
+if(vis<.01){gl_Position=vec4(2.,2.,2.,1.);return;}
+float a=clamp((uT-aT0)/.9,0.,1.);a=a*a*(3.-2.*a);
+float b=clamp((uT-aT0-.5)/1.8,0.,1.);b=1.-pow(1.-b,3.);
+vec3 p=mix(aClosed,position,b)+h3(aRand*97.)*(1.-a)*.35+vec3(sin(uTime*1.3+aRand*50.),cos(uTime*1.1+aRand*70.),sin(uTime*.9+aRand*30.))*.0008;
+// the bouquet sways as if held in a hand; each rose nods a little on its own and its petals breathe
+float h=clamp((p.y+.6)/2.3,0.,1.);h*=h;float w=uTime*.6;
+p.x+=uSway*h*(sin(w)*.07+sin(w*2.1+aPh)*.012);p.z+=uSway*h*(cos(w*.8+1.3)*.05+cos(w*1.7+aPh)*.01);
+if(aKind<.5)p+=(position-aClosed)*uSway*b*.05*sin(uTime*.9+aPh*1.7+aBloom*.7);
+// tap burst: the rose's dots fly apart, hang, then fold back into place
+float glow=0.;for(int i=0;i<4;i++){if(abs(aBloom-uBid[i])<.5){float g=uTime-uBt[i];float e=smoothstep(0.,.2,g)*(1.-smoothstep(.8,3.,g));
+ p+=normalize(h3(aRand*31.7)+vec3(0.,.25,0.))*e*(.08+.3*fract(aRand*7.3));glow=max(glow,e);}}
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+gl_PointSize=clamp(uSize*aSize*(.7+.6*aRand)*a*vis/-mv.z,0.,24.);
+vC=color*(.66+.3*fract(aRand*13.))*(1.+.2*sin(uTime*2.+aRand*90.))*(1.+glow*.9);}`,
+  fragmentShader:`varying vec3 vC;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;gl_FragColor=vec4(pow(vC,vec3(1.15))*1.2*(1.+.3*(1.-r*4.)),1.);}`});
+const cloud=new THREE.Points(g,mat);cloud.frustumCulled=false;scene.add(cloud);
+// floating dust
+const dn=mobile?900:1800,dp=new Float32Array(dn*3),dc=new Float32Array(dn*3);
+for(let i=0;i<dn;i++){dp.set([(R()-.5)*4,R()*3-.6,(R()-.5)*3],i*3);const c=C(R()<.5?'#ffb0b0':'#ffffff').multiplyScalar(.3+R()*.45);dc.set([c.r,c.g,c.b],i*3)}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('color',new THREE.BufferAttribute(dc,3));
+const DU={uTime:{value:0},uSize:{value:1}};
+const dust=new THREE.Points(dg,new THREE.ShaderMaterial({uniforms:DU,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`uniform float uTime,uSize;varying vec3 vC;varying float vF;void main(){vec3 p=position;float k=fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.);
+p.y=mod(p.y+.6+uTime*(.02+.04*k),3.)-.6;p.x+=sin(uTime*.3+k*20.)*.08;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+gl_PointSize=uSize*(.5+k)/-mv.z;vC=color;vF=.5+.5*sin(uTime*2.+k*40.);}`,
+  fragmentShader:`varying vec3 vC;varying float vF;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC,smoothstep(.5,0.,d)*vF);}`}));
+dust.frustumCulled=false;scene.add(dust);
+
+/* ---------- effects (Math.random from here on, so the bouquet itself is the same every visit) ---------- */
+const fx={sway:!still,sparkle:true,petals:!still,burst:true},rnd=(a=1)=>(Math.random()-.5)*2*a;
+const glowFrag=`varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);
+float g=exp(-r*38.)+.55*exp(-abs(d.x)*70.)*exp(-abs(d.y)*7.)+.55*exp(-abs(d.y)*70.)*exp(-abs(d.x)*7.);gl_FragColor=vec4(vC*g*vA*3.,1.);}`;
+const addMat=(u,vs,frag=glowFrag)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:frag,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+// sparkle trail: glints that drift, cool from white to rose red and fade
+const SN=500,sp=new Float32Array(SN*3),sv=new Float32Array(SN*3),sl=new Float32Array(SN),sc=new Float32Array(SN*3);let sk=0;
+const sgeo=new THREE.BufferGeometry();sgeo.setAttribute('position',new THREE.BufferAttribute(sp,3));sgeo.setAttribute('aLife',new THREE.BufferAttribute(sl,1));sgeo.setAttribute('color',new THREE.BufferAttribute(sc,3));
+const SU={uSize:{value:1}};
+const sparks=new THREE.Points(sgeo,addMat(SU,`uniform float uSize;attribute float aLife;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+gl_PointSize=uSize*(.35+aLife)/-mv.z;vA=aLife*aLife;vC=mix(vec3(1.,.18,.25),color,aLife);}`));
+sparks.frustumCulled=false;scene.add(sparks);
+const SPC=[C('#ffffff'),C('#ffe0dc'),C('#ff9f9a'),C('#ff5a66')];
+function emit(p,n,spread,speed){for(let j=0;j<n;j++){const i=sk++%SN,c=SPC[j%4];
+  sp.set([p.x+rnd(spread),p.y+rnd(spread),p.z+rnd(spread)],i*3);sv.set([rnd(speed),rnd(speed)+speed*.4,rnd(speed)],i*3);sl[i]=.6+Math.random()*.4;sc.set([c.r,c.g,c.b],i*3)}}
+function stepSparks(dt){for(let i=0;i<SN;i++)if(sl[i]>0){sl[i]=Math.max(0,sl[i]-dt/1.8);const f=Math.pow(.25,dt);
+  for(let a=0;a<3;a++){sp[i*3+a]+=sv[i*3+a]*dt;sv[i*3+a]*=f}sv[i*3+1]-=.03*dt}
+  sgeo.attributes.position.needsUpdate=sgeo.attributes.aLife.needsUpdate=sgeo.attributes.color.needsUpdate=true}
+// falling petals: velvet rose petals let go of a bloom, tumble down and dissolve into dots
+const PN=7,PPN=mobile?500:1000,pp=[],pi=[],pr=[],pk=[];
+for(let k=0;k<PN;k++)for(let j=0;j<PPN;j++){const v=Math.random()*2-1,e=Math.abs(v),u=Math.sqrt(Math.random())*(1-.2*v*v),w=.06*(.35+.65*ss(0,.55,u));
+  const q=V(v*w,u*.11,.05*v*v*w*4-.02*u*u),c=ROSE(.45+.35*u+.1*e+rnd(.06));pp.push(q.x,q.y,q.z);pi.push(k);pr.push(Math.random());pk.push(c.r,c.g,c.b)}
+const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));pgeo.setAttribute('aIdx',new THREE.Float32BufferAttribute(pi,1));
+pgeo.setAttribute('aR',new THREE.Float32BufferAttribute(pr,1));pgeo.setAttribute('color',new THREE.Float32BufferAttribute(pk,3));
+const PL=10,PU={uTime:{value:0},uSize:{value:1},uOn:{value:0},uOrig:{value:Array.from({length:PN},()=>V())}};
+const petals=new THREE.Points(pgeo,addMat(PU,`uniform float uTime,uSize,uOn;uniform vec3 uOrig[${PN}];attribute float aIdx,aR;varying vec3 vC;varying float vA;
+vec3 h3(float n){return fract(sin(vec3(n,n+1.7,n+3.1))*43758.5453)*2.-1.;}
+void main(){float ph=fract((uTime+aIdx*${PL}./${PN}.)/${PL}.);vec3 q=(position-vec3(0.,.055,0.))*1.3;
+float a1=uTime*.7+aIdx*2.,a2=ph*7.+aIdx;q.xz=mat2(cos(a1),-sin(a1),sin(a1),cos(a1))*q.xz;q.yz=mat2(cos(a2),-sin(a2),sin(a2),cos(a2))*q.yz;
+float dis=smoothstep(.55,1.,ph);vec3 o=uOrig[int(aIdx+.5)];
+vec3 p=o+q+vec3(sin(ph*6.+aIdx)*.25*ph,-ph*1.7,cos(ph*4.5+aIdx)*.2*ph)+h3(aR*91.)*dis*dis*.3+vec3(0.,dis*.1,0.);
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=uSize*(.5+.6*aR)*(1.-dis*.4)/-mv.z;
+vA=uOn*smoothstep(0.,.06,ph)*(1.-dis)*.9;vC=color*1.25;}`,
+  `varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;gl_FragColor=vec4(vC*vA*(1.-r*3.),1.);}`));
+petals.frustumCulled=false;scene.add(petals);const pcyc=Array(PN).fill(-1);
+
+/* ---------- pointer: sparkles on move, burst on a rose ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hit=V();let bslot=0,down=null;
+function rayAt(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray}
+// same sway as the shader, so taps and falling petals find the roses where they are drawn
+function sw(c,ph,t){let h=clamp((c.y+.6)/2.3);h*=h*U.uSway.value;const w=t*.6;
+  return V(h*(Math.sin(w)*.07+Math.sin(w*2.1+ph)*.012),0,h*(Math.cos(w*.8+1.3)*.05+Math.cos(w*1.7+ph)*.01)).add(c)}
+CENTERS.forEach((b,i)=>b.ph=PH[BI.indexOf(i)]);
+function pick(r){const now=clock.getElapsedTime();let best=null,bt=1e9;CENTERS.forEach((b,i)=>{const v=sw(b.c,b.ph,now).sub(r.origin),t=v.dot(r.direction);if(t>0&&t<bt&&v.addScaledVector(r.direction,-t).length()<b.r){bt=t;best=i}});return best}
+const cv=renderer.domElement;
+cv.addEventListener('pointermove',e=>{const r=rayAt(e);r.at(camera.position.distanceTo(controls.target)*.9,hit);if(fx.sparkle)emit(hit,e.pointerType==='mouse'?3:5,.012,.06)});
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8||performance.now()-down.t>400)return;
+  const t=clock.getElapsedTime(),b=fx.burst?pick(rayAt(e)):null;
+  if(b!==null){const i=bslot++%4;U.uBid.value.setComponent(i,b);U.uBt.value.setComponent(i,t);if(fx.sparkle)emit(sw(CENTERS[b].c,CENTERS[b].ph,t),60,.05,.5)}});
+
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}));
+composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(1,1),.3,.35,.62));composer.addPass(new OutputPass());
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  {const d=camera.position.clone().sub(controls.target);camera.position.copy(controls.target).addScaledVector(d.normalize(),fitDist())}
+  const px=h*renderer.getPixelRatio()/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));U.uSize.value=PU.uSize.value=.005*px;DU.uSize.value=.012*px;SU.uSize.value=.04*px}
+addEventListener('resize',resize);resize();
+
+let start=0,wrapOn=1;const clock=new THREE.Clock();
+document.getElementById('regrow').onclick=()=>{start=clock.getElapsedTime()};
+const spin=document.getElementById('spin');spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.setAttribute('aria-pressed',controls.autoRotate)};
+const wrapB=document.getElementById('wrap');wrapB.onclick=()=>{wrapOn=1-wrapOn;wrapB.setAttribute('aria-pressed',!!wrapOn)};
+let last=0;renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime(),dt=Math.min(.05,t-last);last=t;U.uT.value=still?99:t-start;U.uTime.value=DU.uTime.value=PU.uTime.value=t;
+  U.uSway.value=lerp(U.uSway.value,+fx.sway,.04);U.uWrap.value=still?wrapOn:lerp(U.uWrap.value,wrapOn,1-Math.pow(.03,dt));PU.uOn.value=lerp(PU.uOn.value,+fx.petals,.04);stepSparks(dt);
+  for(let i=0;i<PN;i++){const c=Math.floor((t+i*PL/PN)/PL);if(c!==pcyc[i]){pcyc[i]=c;const b=CENTERS[Math.floor(Math.random()*CENTERS.length)];PU.uOrig.value[i].copy(sw(b.c,b.ph,t))}}
+  controls.update();composer.render();
+  const l=document.getElementById('load');if(l&&t>.3){l.style.opacity=0;setTimeout(()=>l.remove(),1000)}});
+</script>
+<script>
+// lock screen: only the SHA-256 of each accepted lower-cased word is stored. A front-end lock, not real security.
+// inside the combined page the shell's lock already let you in, so drop this one
+try{if(parent!==window&&parent.flowersUnlocked)document.getElementById('gate').remove()}catch(e){}
+if(document.getElementById('gate')){const H=['0832c0adf05418144b7b5f01e14600782ba7a302a606b49e3bf26214b765c176'],gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg');
+// soft floating rose-tinted dust behind the prompt
+const cv=document.getElementById('gateDust'),cx=cv.getContext('2d'),D=Array.from({length:110},()=>[Math.random(),Math.random(),.4+Math.random()*1.6,Math.random()]);
+(function tick(t){if(!gate.isConnected)return;const w=cv.width=innerWidth,h=cv.height=innerHeight;
+  D.forEach(d=>{d[1]-=.00025*(1+d[3]);if(d[1]<0)d[1]=1;const a=.25+.45*(.5+.5*Math.sin(t/900+d[3]*40));cx.fillStyle=d[3]<.5?`rgba(255,150,160,${a})`:`rgba(255,255,255,${a*.7})`;
+  cx.beginPath();cx.arc(d[0]*w+Math.sin(t/3000+d[3]*20)*12,d[1]*h,d[2],0,7);cx.fill()});requestAnimationFrame(tick)})(0);
+f.onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(inp.value.trim().toLowerCase()));
+  const hex=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(H.includes(hex)){gate.classList.add('open');document.getElementById('regrow').click();setTimeout(()=>gate.remove(),1300)}
+  else{msg.textContent='Access denied';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.select()}}}
+</script>
+<script>
+// play your own song: the file stays on the visitor's device and loops
+// in the combined page the song lives in the shell, so it keeps playing when you switch flowers
+{const W=(()=>{try{return parent!==window&&parent.sharedAu?parent:window}catch(e){return window}})(),au=W===window?new Audio():W.sharedAu,btn=document.getElementById('music'),chg=document.getElementById('change'),pick=document.getElementById('pick');au.loop=true;
+const label=()=>{btn.textContent=!au.src?'Add music':au.paused?'Play':'Pause'};
+au.onplay=au.onpause=label;label();chg.hidden=!au.src;
+pick.onchange=()=>{const f=pick.files[0];if(!f)return;if(au.src)W.URL.revokeObjectURL(au.src);au.src=W.URL.createObjectURL(f);au.play().catch(()=>{});chg.hidden=false;label()};
+btn.onclick=()=>{if(!au.src)pick.click();else au.paused?au.play().catch(()=>{}):au.pause()};
+chg.onclick=()=>{pick.value='';pick.click()};
+// same picker from the lock screen: picking a file is the tap phones need, so it starts at once and keeps looping after unlock
+const gm=document.getElementById('gateMusic');if(gm){gm.onclick=()=>{pick.value='';pick.click()};au.addEventListener('play',()=>{gm.textContent='🎵 Change music'})}}
+</script>
+</body>
+</html>

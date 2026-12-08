@@ -3,316 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blue Orchid</title>
+<title>Blue Orchid &amp; Red Roses</title>
 <meta name="description" content="Something for you 🌸">
-<meta property="og:title" content="Blue Orchid">
+<meta property="og:title" content="Blue Orchid &amp; Red Roses">
 <meta property="og:description" content="Something for you 🌸">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: hushed and technical, like a code-art reel at midnight.
-   IDEA: one dendrobium orchid spray assembled from a quarter-million coloured points on black.
-   PICTURE: a single stem, blooms of plum, blue and white, green newborn buds on top, grass and drifting dust below.
-   COLOUR and TYPE: pitch black, the photo's plum-to-electric-blue blooms; Cormorant italic title, Jost controls.
-   LAYOUT: canvas fills the screen, small title top-left, two quiet buttons at the bottom. */
+/* One link for both flowers: one lock screen, then pick Blue Orchid or Red Roses, switch any time.
+   Each flower is its own page (orchid.html, roses.html) shown in a full-screen frame; the song lives here so switching never stops it. */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#e9e6ff;font:16px/1.5 Jost,system-ui,sans-serif}
-canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-header{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(20px,4vw);pointer-events:none}
-h1{margin:0;font:italic 600 clamp(30px,5vw,46px)/1.05 "Cormorant Garamond",Georgia,serif}
-header p{margin:6px 0 0;font-size:14px;opacity:.6}
-.bar{position:fixed;left:0;right:0;margin:auto;width:fit-content;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(20,20,34,.55);border:1px solid rgba(200,210,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.bar button{font:500 14px Jost,system-ui,sans-serif;color:#e9e6ff;background:transparent;border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
-.bar button[aria-pressed=true]{background:rgba(233,230,255,.14)}
-.bar button[hidden]{display:none}
-@media (max-width:420px){.bar button{padding:0 13px}}
-.bar button:focus-visible{outline:2px solid #7d8cff;outline-offset:2px}
-.gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,#120a2e,#000 70%);transition:opacity 1.2s}
-.gate.open{opacity:0;pointer-events:none}
-.gate canvas{position:absolute;inset:0;width:100%;height:100%}
-.gate form{position:relative;display:grid;gap:14px;justify-items:center;padding:24px;width:min(92vw,360px)}
-.gate h2{margin:0;font:italic 600 clamp(30px,6vw,40px)/1.1 "Cormorant Garamond",Georgia,serif;text-align:center}
-.gate input{width:100%;font:16px Jost,system-ui,sans-serif;color:#e9e6ff;background:rgba(20,20,34,.7);border:1px solid rgba(125,140,255,.55);border-radius:999px;min-height:48px;padding:0 20px;text-align:center;box-shadow:0 0 18px rgba(95,109,255,.35)}
-.gate input:focus-visible{outline:2px solid #7d8cff;outline-offset:2px}
-.gate button{font:500 15px Jost,system-ui,sans-serif;color:#e9e6ff;background:rgba(74,47,214,.45);border:1px solid rgba(200,210,255,.22);border-radius:999px;min-height:44px;padding:0 26px;cursor:pointer}
-.gate button:focus-visible{outline:2px solid #7d8cff;outline-offset:2px}
-.gate .ghost{background:transparent;border-color:rgba(200,210,255,.14);font-size:14px;padding:0 18px}
-.gate .msg{min-height:1.5em;margin:0;font-size:14px;color:#ff8fb0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f1ecff;font:16px/1.5 Jost,system-ui,sans-serif}
+.gate,.choose{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(60% 55% at 35% 45%,rgba(40,24,110,.55),transparent 70%),radial-gradient(60% 55% at 65% 55%,rgba(110,10,30,.5),transparent 70%),#000;transition:opacity 1s}
+.gate.open,.choose.open{opacity:0;pointer-events:none}
+.choose{z-index:9}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+form,.pick{position:relative;display:grid;gap:14px;justify-items:center;padding:24px;width:min(92vw,380px)}
+h2{margin:0;font:italic 600 clamp(30px,6vw,40px)/1.1 "Cormorant Garamond",Georgia,serif;text-align:center}
+input{width:100%;font:16px Jost,system-ui,sans-serif;color:#f1ecff;background:rgba(26,18,34,.7);border:1px solid rgba(190,130,230,.55);border-radius:999px;min-height:48px;padding:0 20px;text-align:center;box-shadow:0 0 18px rgba(150,90,255,.3)}
+button{font:500 15px Jost,system-ui,sans-serif;color:#f1ecff;background:rgba(110,40,170,.45);border:1px solid rgba(230,210,255,.22);border-radius:999px;min-height:44px;padding:0 26px;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:2px solid #c9a6ff;outline-offset:2px}
+.ghost{background:transparent;border-color:rgba(230,210,255,.14);font-size:14px;padding:0 18px}
+.msg{min-height:1.5em;margin:0;font-size:14px;color:#ff8fb0}
 .shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pick .two{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pick .two button{min-height:64px;padding:0 26px;font:italic 600 24px "Cormorant Garamond",Georgia,serif}
+#goOrchid{background:rgba(60,70,230,.4);border-color:rgba(125,140,255,.55);box-shadow:0 0 22px rgba(95,109,255,.4)}
+#goRoses{background:rgba(176,16,36,.45);border-color:rgba(255,107,122,.55);box-shadow:0 0 22px rgba(255,60,80,.4)}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+.sw{position:fixed;z-index:5;right:max(14px,3vw);top:max(18px,env(safe-area-inset-top));display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(20,20,34,.55);border:1px solid rgba(220,210,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sw[hidden]{display:none}
+.sw button{background:transparent;border:0;font-size:14px;padding:0 14px}
+.sw button[aria-pressed=true]{background:rgba(241,236,255,.14)}
+@media (max-width:640px){.sw{top:calc(max(18px,env(safe-area-inset-top)) + 96px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
-#load{position:fixed;inset:0;display:grid;place-items:center;font:italic 500 22px "Cormorant Garamond",Georgia,serif;color:#9f9ac8;transition:opacity 1s;pointer-events:none}
 </style>
 </head>
 <body>
-<div class="gate" id="gate"><canvas id="gateDust" aria-hidden="true"></canvas><form id="gateForm" autocomplete="off"><h2>Enter the secret word</h2><input id="gateIn" type="password" aria-label="Secret word" autofocus><button>Enter</button><button type="button" class="ghost" id="gateMusic">🎵 Add music</button><p class="msg" id="gateMsg" role="alert"></p></form></div>
-<header><h1>Blue Orchid</h1><p>Drag to turn · tap a flower · move to leave sparkles</p></header>
-<div id="load">Planting half a million points…</div>
-<nav class="bar" aria-label="View"><button id="regrow">Regrow</button><button id="spin" aria-pressed="true">Spin</button><button id="wrap" aria-pressed="true">Wrap</button><button id="music">Add music</button><button id="change" hidden>Change</button></nav>
+<div class="gate" id="gate"><canvas id="dust" aria-hidden="true"></canvas><form id="gateForm" autocomplete="off"><h2>Enter the secret word</h2><input id="gateIn" type="password" aria-label="Secret word" autofocus><button>Enter</button><button type="button" class="ghost" id="gateMusic">🎵 Add music</button><p class="msg" id="gateMsg" role="alert"></p></form></div>
+<div class="choose" id="choose" hidden><div class="pick"><h2>Pick your flowers</h2><div class="two"><button id="goOrchid">Blue Orchid</button><button id="goRoses">Red Roses</button></div></div></div>
+<nav class="sw" id="sw" aria-label="Flower" hidden><button data-f="orchid">🌸 Orchid</button><button data-f="roses">🌹 Roses</button></nav>
+<iframe id="view" title="Flowers" allow="autoplay" hidden></iframe>
 <input type="file" id="pick" accept="audio/*" hidden>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=s=>new THREE.Color(s),UP=V(0,1,0);
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
-const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
-let seed=1205;const R=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
-const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700,DENS=mobile?.55:1;
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-document.body.prepend(renderer.domElement);
-const scene=new THREE.Scene();scene.background=C('#000');
-const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.02,60);
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=.35;controls.maxDistance=14;
-controls.autoRotate=!still;controls.autoRotateSpeed=.45;
-controls.target.set(0,.62,0);camera.position.set(0,1.05,3.9);
-// back the camera off on narrow screens so the whole bouquet always fits
-const fitDist=()=>Math.max(4.3,1.32/(Math.tan(THREE.MathUtils.degToRad(17))*innerWidth/innerHeight));
-
-/* ---------- point buffers: open position, closed (bud) position, colour, start time, size ---------- */
-const P=[],Q=[],K=[],T0=[],SZ=[],BI=[],PH=[],KD=[],CENTERS=[];let curB=-1,curPh=0,curK=0,skip=0;
-const put=(p,q,c,t,s=1)=>{if(skip)return;P.push(p.x,p.y,p.z);Q.push(q.x,q.y,q.z);K.push(c.r,c.g,c.b);T0.push(t);SZ.push(s);BI.push(curB);PH.push(curPh);KD.push(curK)};
-const ramp=stops=>{const s=stops.map(([k,c])=>[k,C(c)]);return k=>{k=clamp(k);for(let i=1;i<s.length;i++)if(k<=s[i][0]){const[a,ca]=s[i-1],[b,cb]=s[i];return ca.clone().lerp(cb,(k-a)/(b-a))}return s.at(-1)[1].clone()}};
-// one bloom holds every shade of the photo: plum heart, violet, electric blue, white streaks and rims
-const BLOOM=ramp([[0,'#2a0548'],[.2,'#55128f'],[.4,'#4a2fd6'],[.6,'#2350e6'],[.78,'#2fa0f0'],[.9,'#b8dcff'],[1,'#ffffff']]);
-const LIP=ramp([[0,'#1c0233'],[.5,'#4a0b78'],[1,'#7a2bb8']]);
-const WHITE=C('#f4f6ff'),CYAN=C('#2fc6ee'),MAGENTA=C('#8a1f9e');
-
-/* ---------- dendrobium bloom ---------- */
-// petal surface at (u along, v across) - same maths for open and bud states
-function petalPt(sh,u,v){const e=Math.abs(v),w=sh.wid*.5*Math.pow(Math.sin(Math.PI*(u*.92+.04)),sh.round)*(1-.2*u)*(.4+.6*ss(0,.25,u));
-  return V(v*w,u*sh.len,sh.cup*v*v*w-sh.curl*u*u*sh.len*.5+sh.ruffle*Math.sin(u*26+v*4)*e*e)}
-const SEP={len:.15,wid:.066,cup:.25,curl:.22,round:.8,ruffle:.006},PET={len:.145,wid:.125,cup:.16,curl:.16,round:.5,ruffle:.011},LIPS={len:.1,wid:.095,cup:1.15,curl:.6,round:.6,ruffle:.013};
-const PARTS=[[SEP,0,.2],[SEP,2.25,.24],[SEP,-2.25,.24],[PET,1.1,.12],[PET,-1.1,.12],[LIPS,Math.PI,.6]];
-function bloom(pos,face,scale,t0,hue){
-  const Y=UP.clone().addScaledVector(face,-face.y).normalize(),X=V().crossVectors(Y,face),basis=new THREE.Matrix4().makeBasis(X,Y,face).premultiply(new THREE.Matrix4().makeRotationAxis(face,(R()-.5)*.5));
-  const W=new THREE.Matrix4().compose(pos,new THREE.Quaternion().setFromRotationMatrix(basis),V(scale,scale,scale)),Wc=W.clone().multiply(new THREE.Matrix4().makeScale(.45,.45,.45));
-  const streak=R()*6.28;curB=CENTERS.length;CENTERS.push({c:pos.clone(),r:.11*scale,ph:curPh});
-  PARTS.forEach(([sh,rz,rx],pi)=>{
-    const lip=sh===LIPS,mo=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,(R()-.5)*.2,rz+(R()-.5)*.08,'ZXY')),mc=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(1.42,0,rz,'ZXY'));
-    const n=Math.round(sh.len*sh.wid*(lip?200000:150000)*DENS*.8);
-    for(let i=0;i<n;i++){
-      let u=R();if(R()>Math.pow(Math.sin(Math.PI*(u*.92+.04)),.5))u=R();         // fill towards the wide middle
-      let v=R()*2-1,s=1,e=Math.abs(v);
-      if(e>.86&&R()<.45){v*=1+R()*.14;s=.7}                                     // fine fibres along the rims
-      const p=petalPt(sh,u,v);p.z+=(R()-.5)*.003;
-      let c;
-      if(lip){c=LIP(u*.7+R()*.2).lerp(WHITE,clamp(1-e/.28)*clamp(1-u/.5)*.85);if(u>.75&&R()<.3)c.lerp(MAGENTA,.6)}
-      else{c=BLOOM(clamp(u*.47+e*e*.26+(R()-.5)*.08+hue));
-        const st=Math.sin(v*11+u*3.5+streak+pi);if(st>.72&&u>.25)c.lerp(WHITE,.55*(st-.72)/.28);    // white streaks
-        if(Math.sin(u*7+v*3+streak*2)>.6&&u>.35)c.lerp(CYAN,.35);                                  // turquoise flush
-        c.lerp(WHITE,ss(.9,1.05,e)*.7*u);const sp=R();if(sp<.07)c.lerp(WHITE,.65);else if(sp<.12)c.lerp(CYAN,.6)}   // asciified speckle                                                           // pale rims
-      put(p.clone().applyMatrix4(mo).applyMatrix4(W),p.clone().applyMatrix4(mc).applyMatrix4(Wc),c,t0+u*.35+R()*.15,s)}});
-  for(let i=0;i<120*DENS;i++){const a=R()*6.28,h=R(),r=.012*Math.sin(Math.PI*h)+.002,p=V(Math.cos(a)*r,h*.03-.005,.015+Math.sin(a)*r*.8);   // column
-    put(p.clone().applyMatrix4(W),p.clone().applyMatrix4(Wc),C(h>.7?'#d9c27a':'#b9a8e0'),t0+.2,.7)}curB=-1}
-
-/* ---------- stem, pedicels, buds, leaves, grass ---------- */
-function rod(curve,r0,r1,n,cols,t0,dur,sz=1){for(let i=0;i<n;i++){const t=R(),p=curve.getPointAt(t),T=curve.getTangentAt(t),N=V().crossVectors(T,V(.3,.1,.9)).normalize(),B=V().crossVectors(T,N),a=R()*6.28,r=lerp(r0,r1,t)*(.75+.25*Math.sqrt(R()));
-  p.addScaledVector(N,Math.cos(a)*r).addScaledVector(B,Math.sin(a)*r);put(p,p,cols[Math.floor(R()*cols.length)],t0+dur*t,sz)}}
-const STEM=['#1f7a52','#2fa572','#4fd09a','#1d5e3c','#8fe8c0','#2b8f9a'].map(C);
-const STEM_DIM=STEM.map(c=>c.clone().multiplyScalar(.55));
-const budCols=['#2fb0a0','#4cc8bc','#1f8f84','#78d6a8','#3fa8c8'].map(C);
-function bud(pos,dir,len,t0){curK=1;const r=len*.3,Y=dir.clone().normalize(),X=V().crossVectors(Y,V(0,0,1)).normalize(),Z=V().crossVectors(X,Y);
-  for(let i=0;i<Math.round(len*30000*DENS);i++){const h=R(),a=R()*6.28,rr=r*Math.pow(Math.sin(Math.PI*h),.85)*(1-.35*h)*(.85+.15*R());
-    const p=pos.clone().addScaledVector(Y,h*len).addScaledVector(X,Math.cos(a)*rr).addScaledVector(Z,Math.sin(a)*rr);
-    const c=budCols[Math.floor(R()*budCols.length)].clone();if(h>.8)c.lerp(C('#e8fff4'),.4);put(p,pos,c,t0+h*.4,.95)}curK=0}
-// a dense dome of orchid sprays, like the photo: stems gathered low, fanning into ~55 blooms, teal buds on the tips
-const CEN=V(0,.75,0),front=V(0,0,1),NS=28;
-for(let k=0;k<NS;k++){curPh=k*2.39996*1.7%6.283;
-  const s=(k+.5)/NS,th=.1+1.55*Math.pow(s,.75),phi=k*2.39996+R()*.4,hor=V(Math.cos(phi),0,Math.sin(phi)),d=.2+s*1.2+R()*.3;
-  const pts=[V(hor.x*.03,0,hor.z*.03),V(hor.x*.04,.22,hor.z*.04),V(hor.x*.09,.4,hor.z*.09)];
-  let p=pts.at(-1).clone();const L=.95+.2*R()+.2*Math.sin(th);
-  for(let i=1;i<=10;i++){const t=i/10,a=Math.min(2,th*(.3+.95*t));p=p.clone().addScaledVector(hor.clone().multiplyScalar(Math.sin(a)).addScaledVector(UP,Math.cos(a)),L/10);pts.push(p)}
-  const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'),t0=.3,along=u=>t0+(1-t0)*u,dur=2.4;
-  rod(cv,.006,.003,Math.round(1700*DENS),STEM_DIM,d,dur);
-  const nF=3+(R()<.45?1:0),nB=3+Math.floor(R()*2);
-  for(let i=0;i<nF;i++){const u=lerp(.04,.7,i/(nF-1))+R()*.05,t=along(u),P=cv.getPointAt(t),T=cv.getTangentAt(t),sg=i%2?1:-1;
-    const side=V().crossVectors(T,P.clone().sub(CEN)).normalize().multiplyScalar(sg);
-    const face=P.clone().sub(CEN).normalize().multiplyScalar(1.2).addScaledVector(front,.35).addScaledVector(side,.3).add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(.4)).normalize();
-    const F=P.clone().addScaledVector(side,.05).addScaledVector(face,.02),ta=d+dur*t;
-    rod(new THREE.QuadraticBezierCurve3(P,P.clone().addScaledVector(side,.04),F.clone().addScaledVector(face,-.015)),.003,.0025,Math.round(220*DENS),STEM_DIM,ta-.1,.3,.85);
-    bloom(F,face,(1.25+R()*.3)*(1-.12*u),ta+.2,(R()-.5)*.12)}
-  for(let i=0;i<nB;i++){const u=lerp(.76,.99,i/(nB-1)),t=along(u),P=cv.getPointAt(t),T=cv.getTangentAt(t),sg=i%2?1:-1,side=V().crossVectors(T,UP).normalize().multiplyScalar(sg);
-    bud(P.clone().addScaledVector(side,.006),T.clone().addScaledVector(side,.75),lerp(.1,.05,i/(nB-1))*(.9+R()*.2),d+dur*t)}
-}
-// grass removed at Hardik's request (17:17 UTC)
-skip=1;const GR=['#3e7a1e','#6fa52a','#a8c23a','#2f5f22','#d8d070'].map(C);
-for(let b=0;b<Math.round(2600*DENS);b++){const a=R()*6.28;curPh=a*3;const r=Math.sqrt(R())*1.3,h=.04+R()*.12,lean=V(R()-.5,0,R()-.5).multiplyScalar(.06),base=V(Math.cos(a)*r,0,Math.sin(a)*r),c=GR[Math.floor(R()*GR.length)],t0=r*.3+R()*.3;
-  for(let i=0;i<10;i++){const h1=i/9,p=base.clone().addScaledVector(UP,h1*h).addScaledVector(lean,h1*h1);put(p,base,c,t0+h1*.3,.8)}
-  if(R()<.06)for(let i=0;i<12;i++){const p=base.clone().add(V(R()-.5,0,R()-.5).multiplyScalar(.015)).addScaledVector(UP,h);put(p,base,C('#ffffff'),t0+.3,.9)}}skip=0;
-
-/* ---------- wrapped look (Wrap button): black paper and a white satin bow ---------- */
-// kinds: 0 blooms/stems, 1 buds, 2 wrapped-only (handle, bow), 4 paper sheets (wrapped-only, fold low on the side facing you)
-{const TIE=V(0,.26,0),NB=40,prof=new Float32Array(NB);           // widest reach of the orchid at each height, so the paper always clears the blooms
-for(let i=0;i<P.length;i+=3){const b=Math.floor(P[i+1]/.05);if(b>=0&&b<NB)prof[b]=Math.max(prof[b],Math.hypot(P[i],P[i+2]))}
-for(let b=1;b<NB;b++)prof[b]=Math.max(prof[b],prof[b-1]*.97);   // keep the cone flaring outwards
-for(let k=0;k<4;k++)for(let b=1;b<NB-1;b++)prof[b]=Math.max(prof[b],(prof[b-1]+prof[b]+prof[b+1])/3);   // smooth the steps away
-const reach=y=>{const f=clamp(y/.05,0,NB-1.001),b=Math.floor(f);return lerp(prof[b],prof[Math.min(NB-1,b+1)],f-b)};
-const PAPER=ramp([[0,'#141419'],[.5,'#26262f'],[.8,'#464656'],[1,'#9a9aae']]);curPh=0;
-curK=4;for(let s=0;s<8;s++){const a0=s*6.283/8+(R()-.5)*.3,top=lerp(1.35,1.6,R()),wid=.62+.15*R(),crease=R()*6.28,layer=s%2?1.05:1;
-  for(let i=0;i<Math.round(26000*DENS);i++){const w=R()*2-1,e=Math.abs(w);let h=Math.pow(R(),.8)*(1-.3*e*e);
-    const y=lerp(TIE.y-.02,top,h),rr=Math.max(.07+Math.pow(h,.5)*.95,reach(y)+.06)*layer*(1+.05*Math.sin(w*5+crease)),a=a0+w*wid;
-    const p=V(Math.cos(a)*rr,y+.05*h*h*Math.sin(w*3+crease),Math.sin(a)*rr),sheen=Math.pow(.5+.5*Math.cos(w*7+crease+h*2),6);
-    put(p,TIE.clone().lerp(p,.25),PAPER(.25+.45*sheen+.35*ss(.9,1,e)+.25*ss(.92,1,h/(1-.3*e*e))+(R()-.5)*.08),.05+h*.6+R()*.2,2)}}
-curK=2;for(let i=0;i<Math.round(30000*DENS);i++){const h=R(),a=R()*6.28,y=lerp(-.6,TIE.y,h),rr=lerp(.17,.09,h)*(1+.08*Math.sin(a*5+h*3)),p=V(Math.cos(a)*rr,y,Math.sin(a)*rr);
-  put(p,TIE,PAPER(.2+.4*Math.pow(.5+.5*Math.cos(a*5+h*3),5)+(R()-.5)*.08),.1+R()*.3,1.3)}
-const RIB=ramp([[0,'#9a98a6'],[.45,'#dcdbe4'],[.8,'#f6f6fa'],[1,'#ffffff']]),FR=V(0,0,1);
-const ribbon=(cv,wd,n,t0)=>{for(let i=0;i<n;i++){const t=R(),w=R()*2-1,p=cv.getPointAt(t),T=cv.getTangentAt(t),N=V().crossVectors(T,FR).normalize();
-  p.addScaledVector(N.multiplyScalar(.75).addScaledVector(FR,.55).normalize(),w*wd);put(p,TIE,RIB(.35+.65*Math.pow(.5+.5*Math.sin(t*18+w*2),3)+(R()-.5)*.1),t0+t*.4,.95)}};
-for(let i=0;i<Math.round(6000*DENS);i++){const a=R()*6.28,p=V(Math.cos(a)*.095,TIE.y+(R()-.5)*.06,Math.sin(a)*.095);put(p,TIE,RIB(.4+.6*Math.pow(.5+.5*Math.cos(a*3),3)),2,.95)}
-const K0=V(0,TIE.y,.105);
-for(const sg of[-1,1]){ribbon(new THREE.CatmullRomCurve3([K0,V(sg*.12,TIE.y+.1,.16),V(sg*.26,TIE.y+.04,.15),V(sg*.2,TIE.y-.06,.13),K0],true),.028,Math.round(9000*DENS),2.1);
-  ribbon(new THREE.CatmullRomCurve3([K0,V(sg*.06,TIE.y-.12,.14),V(sg*.1,TIE.y-.32,.15),V(sg*.16,TIE.y-.55,.14)]),.026,Math.round(7000*DENS),2.3)}
-for(let i=0;i<Math.round(1800*DENS);i++){const p=K0.clone().add(V(R()-.5,R()-.5,R()*.6).multiplyScalar(.04));put(p,TIE,RIB(.5+.5*R()),2.1,.95)}
-curK=0}
-
-/* ---------- shader: points fly in, bloom from bud to open, shimmer ---------- */
-const g=new THREE.BufferGeometry(),n=P.length/3,rand=new Float32Array(n);for(let i=0;i<n;i++)rand[i]=R();
-g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aClosed',new THREE.Float32BufferAttribute(Q,3));
-g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setAttribute('aT0',new THREE.Float32BufferAttribute(T0,1));
-g.setAttribute('aSize',new THREE.Float32BufferAttribute(SZ,1));g.setAttribute('aBloom',new THREE.Float32BufferAttribute(BI,1));g.setAttribute('aPh',new THREE.Float32BufferAttribute(PH,1));g.setAttribute('aKind',new THREE.Float32BufferAttribute(KD,1));g.setAttribute('aRand',new THREE.BufferAttribute(rand,1));
-const U={uWrap:{value:1},uT:{value:0},uTime:{value:0},uSize:{value:1},uSway:{value:0},uRip:{value:0},uRo:{value:Array.from({length:8},()=>V())},uRd:{value:Array.from({length:8},()=>V(0,0,1))},uRt:{value:Array(8).fill(-99)},uRs:{value:Array(8).fill(0)},uBid:{value:new THREE.Vector4(-9,-9,-9,-9)},uBt:{value:new THREE.Vector4(-99,-99,-99,-99)}};
-const mat=new THREE.ShaderMaterial({uniforms:U,vertexColors:true,
-  vertexShader:`uniform float uWrap,uT,uTime,uSize,uSway,uRip;uniform vec3 uRo[8],uRd[8];uniform float uRt[8],uRs[8];uniform vec4 uBid,uBt;
-attribute vec3 aClosed;attribute float aT0,aSize,aRand,aBloom,aPh,aKind;varying vec3 vC;
-vec3 h3(float n){return fract(sin(vec3(n,n+1.7,n+3.1))*43758.5453)*2.-1.;}
-void main(){float vis=aKind>1.5?uWrap:1.;
-// wrapped look: the paper stays tall behind the flowers and folds low on whichever side faces you
-if(aKind>3.5){float f=dot(normalize(position.xz+1e-4),normalize(cameraPosition.xz+1e-4));vis*=1.-smoothstep(-.05,.05,position.y-mix(1.75,.5,smoothstep(-.2,.55,f)));}
-if(vis<.01){gl_Position=vec4(2.,2.,2.,1.);return;}
-float bud=aKind>.5&&aKind<1.5?1.:0.;
-float a=clamp((uT-aT0)/.9,0.,1.);a=a*a*(3.-2.*a);
-float b=clamp((uT-aT0-.5)/1.8,0.,1.);b=1.-pow(1.-b,3.);
-vec3 p=mix(aClosed,position,b)+h3(aRand*97.)*(1.-a)*.35+vec3(sin(uTime*1.3+aRand*50.),cos(uTime*1.1+aRand*70.),sin(uTime*.9+aRand*30.)) *.0009;
-// live sway: each spray leans on its own slow phase, more at the tips; petals breathe between bud and open
-float h=clamp((p.y-.12)/1.7,0.,1.);h*=h;float w=uTime*.7+aPh;
-p.x+=uSway*h*(sin(w)*.11+sin(w*2.3+p.y*3.)*.022);p.z+=uSway*h*(cos(w*.83+1.3)*.09+sin(w*1.9+p.x*4.)*.02);p.y-=uSway*h*.025*(1.+sin(w*1.1));
-if(aKind<1.5)p+=(position-aClosed)*uSway*b*.14*sin(uTime*.9+aPh*1.7+aBloom*.7);
-// tap burst: the bloom's dots fly apart, hang, then fold back into place
-float glow=0.;for(int i=0;i<4;i++){if(abs(aBloom-uBid[i])<.5){float g=uTime-uBt[i];float e=smoothstep(0.,.2,g)*(1.-smoothstep(.8,3.,g));
- p+=normalize(h3(aRand*31.7)+vec3(0.,.25,0.))*e*(.08+.3*fract(aRand*7.3));glow=max(glow,e);}}
-// ripples: dots near the pointer ray scatter, a ring rolls outwards, everything drifts home
-if(uRip>0.)for(int i=0;i<8;i++){float g=uTime-uRt[i];if(g>0.&&g<3.){vec3 o=p-uRo[i];vec3 pr=o-dot(o,uRd[i])*uRd[i];float d=length(pr);
- float k=exp(-d*d/.014)+exp(-pow((d-g*.55)/.05,2.))*.45;p+=(pr/(d+1e-4)+h3(aRand*53.)*.45)*uRs[i]*k*smoothstep(0.,.1,g)*exp(-g*1.7)*uRip;}}
-vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-gl_PointSize=clamp(uSize*aSize*(.7+.6*aRand)*a*vis/-mv.z,0.,24.);
-vC=color*(.62+.32*fract(aRand*13.))*(1.+.25*sin(uTime*2.+aRand*90.))*(1.+bud*uSway*.9*pow(.5+.5*sin(uTime*2.6+aRand*40.),4.))*(1.+glow*.9);}`,
-  fragmentShader:`varying vec3 vC;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;gl_FragColor=vec4(pow(vC,vec3(1.2))*1.18*(1.+.35*(1.-r*4.)),1.);}`});
-const cloud=new THREE.Points(g,mat);cloud.frustumCulled=false;scene.add(cloud);
-// floating dust
-const dn=mobile?900:1800,dp=new Float32Array(dn*3),dc=new Float32Array(dn*3);
-for(let i=0;i<dn;i++){dp.set([(R()-.5)*4,R()*3,(R()-.5)*3],i*3);const c=C(R()<.5?'#9fb4ff':'#ffffff').multiplyScalar(.35+R()*.5);dc.set([c.r,c.g,c.b],i*3)}
-const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('color',new THREE.BufferAttribute(dc,3));
-const DU={uTime:{value:0},uSize:{value:1}};
-const dust=new THREE.Points(dg,new THREE.ShaderMaterial({uniforms:DU,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:`uniform float uTime,uSize;varying vec3 vC;varying float vF;void main(){vec3 p=position;float k=fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.);
-p.y=mod(p.y+uTime*(.02+.04*k),3.);p.x+=sin(uTime*.3+k*20.)*.08;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-gl_PointSize=uSize*(.5+k)/-mv.z;vC=color;vF=.5+.5*sin(uTime*2.+k*40.);}`,
-  fragmentShader:`varying vec3 vC;varying float vF;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC,smoothstep(.5,0.,d)*vF);}`}));
-dust.frustumCulled=false;scene.add(dust);
-
-/* ---------- lab effects (Math.random from here on, so the orchid itself is untouched) ---------- */
-const fx={sway:!still,sparkle:true,ripple:false,petals:!still,burst:true},rnd=(a=1)=>(Math.random()-.5)*2*a;
-const glowFrag=`varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);
-float g=exp(-r*38.)+.55*exp(-abs(d.x)*70.)*exp(-abs(d.y)*7.)+.55*exp(-abs(d.y)*70.)*exp(-abs(d.x)*7.);gl_FragColor=vec4(vC*g*vA*3.,1.);}`;
-const addMat=(u,vs,frag=glowFrag)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:frag,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-// sparkle trail: a small CPU pool of glints that drift, cool from white to blue and fade
-const SN=500,sp=new Float32Array(SN*3),sv=new Float32Array(SN*3),sl=new Float32Array(SN),sc=new Float32Array(SN*3);let sk=0;
-const sgeo=new THREE.BufferGeometry();sgeo.setAttribute('position',new THREE.BufferAttribute(sp,3));sgeo.setAttribute('aLife',new THREE.BufferAttribute(sl,1));sgeo.setAttribute('color',new THREE.BufferAttribute(sc,3));
-const SU={uSize:{value:1}};
-const sparks=new THREE.Points(sgeo,addMat(SU,`uniform float uSize;attribute float aLife;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
-gl_PointSize=uSize*(.35+aLife)/-mv.z;vA=aLife*aLife;vC=mix(vec3(.25,.45,1.),color,aLife);}`));
-sparks.frustumCulled=false;scene.add(sparks);
-const SPC=[C('#ffffff'),C('#cfe6ff'),C('#8fc4ff'),C('#6f8dff')];
-function emit(p,n,spread,speed){for(let j=0;j<n;j++){const i=sk++%SN,c=SPC[j%4];
-  sp.set([p.x+rnd(spread),p.y+rnd(spread),p.z+rnd(spread)],i*3);sv.set([rnd(speed),rnd(speed)+speed*.4,rnd(speed)],i*3);sl[i]=.6+Math.random()*.4;sc.set([c.r,c.g,c.b],i*3)}}
-function stepSparks(dt){for(let i=0;i<SN;i++)if(sl[i]>0){sl[i]=Math.max(0,sl[i]-dt/1.8);const f=Math.pow(.25,dt);
-  for(let a=0;a<3;a++){sp[i*3+a]+=sv[i*3+a]*dt;sv[i*3+a]*=f}sv[i*3+1]-=.03*dt}
-  sgeo.attributes.position.needsUpdate=sgeo.attributes.aLife.needsUpdate=sgeo.attributes.color.needsUpdate=true}
-// falling petals: a few glowing petals let go of a bloom, tumble down and dissolve into dots
-const PN=7,PPN=mobile?450:900,pp=[],pi=[],pr=[],pk=[];
-for(let k=0;k<PN;k++)for(let j=0;j<PPN;j++){const u=Math.random(),v=Math.random()*2-1,e=Math.abs(v),q=petalPt(PET,u,v),c=BLOOM(clamp(u*.47+e*e*.26+rnd(.05)));
-  if(Math.random()<.1)c.lerp(WHITE,.6);pp.push(q.x,q.y,q.z);pi.push(k);pr.push(Math.random());pk.push(c.r,c.g,c.b)}
-const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));pgeo.setAttribute('aIdx',new THREE.Float32BufferAttribute(pi,1));
-pgeo.setAttribute('aR',new THREE.Float32BufferAttribute(pr,1));pgeo.setAttribute('color',new THREE.Float32BufferAttribute(pk,3));
-const PL=10,PU={uTime:{value:0},uSize:{value:1},uOn:{value:0},uOrig:{value:Array.from({length:PN},()=>V())}};
-const petals=new THREE.Points(pgeo,addMat(PU,`uniform float uTime,uSize,uOn;uniform vec3 uOrig[${PN}];attribute float aIdx,aR;varying vec3 vC;varying float vA;
-vec3 h3(float n){return fract(sin(vec3(n,n+1.7,n+3.1))*43758.5453)*2.-1.;}
-void main(){float ph=fract((uTime+aIdx*${PL}./${PN}.)/${PL}.);vec3 q=(position-vec3(0.,.07,0.))*1.25;
-float a1=uTime*.7+aIdx*2.,a2=ph*7.+aIdx;q.xz=mat2(cos(a1),-sin(a1),sin(a1),cos(a1))*q.xz;q.yz=mat2(cos(a2),-sin(a2),sin(a2),cos(a2))*q.yz;
-float dis=smoothstep(.5,1.,ph);vec3 o=uOrig[int(aIdx+.5)];
-vec3 p=o+q+vec3(sin(ph*6.+aIdx)*.2*ph,-ph*1.05,cos(ph*4.5+aIdx)*.16*ph)+h3(aR*91.)*dis*dis*.3+vec3(0.,dis*.1,0.);
-vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=uSize*(.5+.6*aR)*(1.-dis*.4)/-mv.z;
-vA=uOn*smoothstep(0.,.06,ph)*(1.-dis)*.9;vC=color*1.3;}`,
-  `varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;gl_FragColor=vec4(vC*vA*(1.-r*3.),1.);}`));
-petals.frustumCulled=false;scene.add(petals);const pcyc=Array(PN).fill(-1);
-
-/* ---------- pointer: sparkles on move, ripple on tap, burst on a flower ---------- */
-const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hit=V();let slot=0,lastRip=0,bslot=0,down=null;
-function rayAt(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray}
-function ripple(r,s){const i=slot++%8;U.uRo.value[i].copy(r.origin);U.uRd.value[i].copy(r.direction);U.uRt.value[i]=clock.getElapsedTime();U.uRs.value[i]=s}
-function sw(c,ph,t){let h=clamp((c.y-.12)/1.7);h*=h*U.uSway.value;const w=t*.7+ph;
-  return V(h*(Math.sin(w)*.11+Math.sin(w*2.3+c.y*3)*.022),-h*.025*(1+Math.sin(w*1.1)),h*(Math.cos(w*.83+1.3)*.09+Math.sin(w*1.9+c.x*4)*.02)).add(c)}
-function pick(r){const now=clock.getElapsedTime();let best=null,bt=1e9;CENTERS.forEach((b,i)=>{const v=sw(b.c,b.ph,now).sub(r.origin),t=v.dot(r.direction);if(t>0&&t<bt&&v.addScaledVector(r.direction,-t).length()<b.r){bt=t;best=i}});return best}
-const cv=renderer.domElement;
-cv.addEventListener('pointermove',e=>{const r=rayAt(e),t=clock.getElapsedTime();r.at(camera.position.distanceTo(controls.target)*.9,hit);
-  if(fx.sparkle)emit(hit,e.pointerType==='mouse'?3:5,.012,.06);
-  if(fx.ripple&&t-lastRip>.14){lastRip=t;ripple(r,.022)}});
-cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
-cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8||performance.now()-down.t>400)return;
-  const r=rayAt(e),t=clock.getElapsedTime(),b=fx.burst?pick(r):null;
-  if(b!==null){const i=bslot++%4;U.uBid.value.setComponent(i,b);U.uBt.value.setComponent(i,t);if(fx.sparkle)emit(sw(CENTERS[b].c,CENTERS[b].ph,t),60,.05,.5)}
-  else if(fx.ripple)ripple(r,.1)});
-
-const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}));
-composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(1,1),.32,.35,.6));composer.addPass(new OutputPass());
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
-  {const d=camera.position.clone().sub(controls.target);camera.position.copy(controls.target).addScaledVector(d.normalize(),fitDist())}
-  const px=h*renderer.getPixelRatio()/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));U.uSize.value=PU.uSize.value=.005*px;DU.uSize.value=.012*px;SU.uSize.value=.04*px}
-addEventListener('resize',resize);resize();
-
-let start=0;const clock=new THREE.Clock();
-document.getElementById('regrow').onclick=()=>{start=clock.getElapsedTime()};
-const spin=document.getElementById('spin');spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.setAttribute('aria-pressed',controls.autoRotate)};
-let wrapOn=1;const wrapB=document.getElementById('wrap');wrapB.onclick=()=>{wrapOn=1-wrapOn;wrapB.setAttribute('aria-pressed',!!wrapOn)};
-let last=0;renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime(),dt=Math.min(.05,t-last);last=t;U.uT.value=still?99:t-start;U.uTime.value=DU.uTime.value=PU.uTime.value=t;
-  U.uSway.value=lerp(U.uSway.value,+fx.sway,.04);U.uWrap.value=still?wrapOn:lerp(U.uWrap.value,wrapOn,1-Math.pow(.03,dt));U.uRip.value=+fx.ripple;PU.uOn.value=lerp(PU.uOn.value,+fx.petals,.04);stepSparks(dt);
-  for(let i=0;i<PN;i++){const c=Math.floor((t+i*PL/PN)/PL);if(c!==pcyc[i]){pcyc[i]=c;{const b=CENTERS[Math.floor(Math.random()*CENTERS.length)];PU.uOrig.value[i].copy(sw(b.c,b.ph,t))}}}
-  controls.update();composer.render();
-  const l=document.getElementById('load');if(l&&t>.3){l.style.opacity=0;setTimeout(()=>l.remove(),1000)}});
-</script>
 <script>
-// lock screen: only the SHA-256 of each accepted lower-cased word is stored. A front-end lock, not real security.
-{const H=['0832c0adf05418144b7b5f01e14600782ba7a302a606b49e3bf26214b765c176'],gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg');
-// soft floating blue dust behind the prompt
-const cv=document.getElementById('gateDust'),cx=cv.getContext('2d'),D=Array.from({length:110},()=>[Math.random(),Math.random(),.4+Math.random()*1.6,Math.random()]);
-(function tick(t){if(!gate.isConnected)return;const w=cv.width=innerWidth,h=cv.height=innerHeight;
-  D.forEach(d=>{d[1]-=.00025*(1+d[3]);if(d[1]<0)d[1]=1;const a=.25+.45*(.5+.5*Math.sin(t/900+d[3]*40));cx.fillStyle=d[3]<.5?`rgba(159,180,255,${a})`:`rgba(255,255,255,${a*.7})`;
+// shared song: the flower pages reuse this player, so it loops across switches. The file stays on the visitor's device.
+window.sharedAu=new Audio();sharedAu.loop=true;
+{const pick=document.getElementById('pick'),gm=document.getElementById('gateMusic');
+gm.onclick=()=>{pick.value='';pick.click()};
+pick.onchange=()=>{const f=pick.files[0];if(!f)return;if(sharedAu.src)URL.revokeObjectURL(sharedAu.src);sharedAu.src=URL.createObjectURL(f);sharedAu.play().catch(()=>{})};
+sharedAu.addEventListener('play',()=>{gm.textContent='🎵 Change music'})}
+
+// lock screen: only the SHA-256 of the accepted lower-cased word is stored. A front-end lock, not real security.
+{const H=['0832c0adf05418144b7b5f01e14600782ba7a302a606b49e3bf26214b765c176'],gate=document.getElementById('gate'),f=document.getElementById('gateForm'),inp=document.getElementById('gateIn'),msg=document.getElementById('gateMsg'),choose=document.getElementById('choose');
+// floating dust, half orchid blue, half rose red
+const cv=document.getElementById('dust'),cx=cv.getContext('2d'),D=Array.from({length:130},()=>[Math.random(),Math.random(),.4+Math.random()*1.6,Math.random()]);
+(function tick(t){if(!gate.isConnected&&choose.hidden)return;const w=cv.width=innerWidth,h=cv.height=innerHeight;
+  D.forEach(d=>{d[1]-=.00025*(1+d[3]);if(d[1]<0)d[1]=1;const a=.25+.45*(.5+.5*Math.sin(t/900+d[3]*40));cx.fillStyle=d[3]<.4?`rgba(159,180,255,${a})`:d[3]<.8?`rgba(255,110,125,${a})`:`rgba(255,255,255,${a*.7})`;
   cx.beginPath();cx.arc(d[0]*w+Math.sin(t/3000+d[3]*20)*12,d[1]*h,d[2],0,7);cx.fill()});requestAnimationFrame(tick)})(0);
 f.onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(inp.value.trim().toLowerCase()));
   const hex=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  if(H.includes(hex)){gate.classList.add('open');document.getElementById('regrow').click();setTimeout(()=>gate.remove(),1300)}
+  if(H.includes(hex)){window.flowersUnlocked=true;choose.hidden=false;choose.prepend(cv);gate.classList.add('open');setTimeout(()=>{gate.remove();document.getElementById('goOrchid').focus()},1100)}
   else{msg.textContent='Access denied';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.select()}}}
-</script>
-<script>
-// play your own song: the file stays on the visitor's device and loops
-{const au=new Audio(),btn=document.getElementById('music'),chg=document.getElementById('change'),pick=document.getElementById('pick');au.loop=true;
-const label=()=>{btn.textContent=!au.src?'Add music':au.paused?'Play':'Pause'};
-au.onplay=au.onpause=label;
-pick.onchange=()=>{const f=pick.files[0];if(!f)return;if(au.src)URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(f);au.play().catch(()=>{});chg.hidden=false;label()};
-btn.onclick=()=>{if(!au.src)pick.click();else au.paused?au.play().catch(()=>{}):au.pause()};
-chg.onclick=()=>{pick.value='';pick.click()};
-// same picker from the lock screen: picking a file is the tap phones need, so it starts at once and keeps looping after unlock
-const gm=document.getElementById('gateMusic');gm.onclick=()=>{pick.value='';pick.click()};au.addEventListener('play',()=>{gm.textContent='🎵 Change music'})}
+
+// pick a flower, then switch any time from the top-right pill
+{const view=document.getElementById('view'),sw=document.getElementById('sw'),choose=document.getElementById('choose');
+const show=name=>{if(!window.flowersUnlocked)return;view.src=name+'.html';view.hidden=false;sw.hidden=false;
+  sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===name));
+  if(!choose.classList.contains('open')){choose.classList.add('open');setTimeout(()=>{choose.hidden=true},1000)}
+  view.addEventListener('load',()=>view.focus(),{once:true})};
+document.getElementById('goOrchid').onclick=()=>show('orchid');
+document.getElementById('goRoses').onclick=()=>show('roses');
+sw.onclick=e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!=='true')show(b.dataset.f)}}
 </script>
 </body>
 </html>

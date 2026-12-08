@@ -1,5 +1,7 @@
-# Blue Dendrobium
+# Blue Orchid & Red Roses
 
-A 3D particle orchid built with Three.js.
+One link, one lock screen, then pick Blue Orchid or Red Roses (switch any time from the top-right pill).
 
-Live: https://blue-orchid-3d.vercel.app
+- `index.html`: lock screen, flower chooser, shared song player
+- `orchid.html`: the 3D blue orchid
+- `roses.html`: the 3D red roses
