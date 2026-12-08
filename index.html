@@ -54,6 +54,10 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
 // It starts after the right secret word and loops. Leave it empty for no song.
 const MUSIC_SRC='music.mp3';
 window.sharedAu=new Audio();sharedAu.loop=true;
+// the song starts on the lock screen: right away where the browser allows it, otherwise on the visitor's first tap or key
+if(MUSIC_SRC){sharedAu.src=MUSIC_SRC;sharedAu.play().catch(()=>{});
+  const kick=()=>{if(sharedAu.paused)sharedAu.play().catch(()=>{});['pointerdown','keydown'].forEach(e=>removeEventListener(e,kick,true))};
+  ['pointerdown','keydown'].forEach(e=>addEventListener(e,kick,true))}
 // after the word: Pause/Play and Change music (picks a song from the visitor's own device)
 {const pick=document.getElementById('pick'),mp=document.getElementById('mPlay'),mc=document.getElementById('mChange');
 const label=()=>{mp.hidden=!sharedAu.src;mp.textContent=sharedAu.paused?'▶ Play music':'⏸ Pause music';mc.textContent=sharedAu.src?'🎵 Change music':'🎵 Add music'};
@@ -70,12 +74,10 @@ const cv=document.getElementById('dust'),cx=cv.getContext('2d'),D=Array.from({le
   D.forEach(d=>{d[1]-=.00025*(1+d[3]);if(d[1]<0)d[1]=1;const a=.25+.45*(.5+.5*Math.sin(t/900+d[3]*40));cx.fillStyle=d[3]<.4?`rgba(159,180,255,${a})`:d[3]<.8?`rgba(255,110,125,${a})`:`rgba(255,255,255,${a*.7})`;
   cx.beginPath();cx.arc(d[0]*w+Math.sin(t/3000+d[3]*20)*12,d[1]*h,d[2],0,7);cx.fill()});requestAnimationFrame(tick)})(0);
 f.onsubmit=async e=>{e.preventDefault();
-  // start the song silently inside the tap, so phones allow it; it is unmuted only if the word is right
-  if(MUSIC_SRC&&!sharedAu.src){sharedAu.src=MUSIC_SRC;sharedAu.muted=true;sharedAu.play().catch(()=>{})}
   const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(inp.value.trim().toLowerCase()));
   const hex=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  if(H.includes(hex)){window.flowersUnlocked=true;if(MUSIC_SRC){sharedAu.currentTime=0;sharedAu.muted=false;sharedAu.play().catch(()=>{})}choose.hidden=false;choose.prepend(cv);gate.classList.add('open');setTimeout(()=>{gate.remove();document.getElementById('goOrchid').focus()},1100)}
-  else{if(MUSIC_SRC){sharedAu.pause();sharedAu.removeAttribute('src');sharedAu.load()}msg.textContent='Access denied';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.select()}}}
+  if(H.includes(hex)){window.flowersUnlocked=true;choose.hidden=false;choose.prepend(cv);gate.classList.add('open');setTimeout(()=>{gate.remove();document.getElementById('goOrchid').focus()},1100)}
+  else{msg.textContent='Access denied';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.select()}}}
 
 // pick a flower, then switch any time from the top-right pill
 {const view=document.getElementById('view'),sw=document.getElementById('sw'),choose=document.getElementById('choose');
