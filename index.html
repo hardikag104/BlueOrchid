@@ -52,7 +52,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
 // shared song: the flower pages reuse this player, so it loops across switches. The file stays on the visitor's device.
 // YOUR SONG: put the song's file name (uploaded to this repo next to index.html) or a link between the quotes.
 // It starts after the right secret word and loops. Leave it empty for no song.
-const MUSIC_SRC='';
+const MUSIC_SRC='music.mp3';
 window.sharedAu=new Audio();sharedAu.loop=true;
 // after the word: Pause/Play and Change music (picks a song from the visitor's own device)
 {const pick=document.getElementById('pick'),mp=document.getElementById('mPlay'),mc=document.getElementById('mChange');
